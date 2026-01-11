@@ -1,0 +1,165 @@
+# Copyright (C) 2025 SchemaSense – Smart Structured Data
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: SchemaSense – Smart Structured Data 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/schemasense-smart-structured-data\n"
+"POT-Creation-Date: 2025-01-01 00:00:00+00:00\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"PO-Revision-Date: 2025-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+
+#: includes/class-ssd-settings.php
+msgid "SchemaSense Settings"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "SchemaSense"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Enable Collapsible Q&A Rendering"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Enable collapsible Q&A interface on the frontend"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "When enabled, Q&A pairs will be rendered with expand/collapse functionality. This UI is only applied to posts that have generated FAQ schema, ensuring perfect sync between the visual interface and JSON-LD structured data."
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Retroactive Processing"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Scan all existing published posts and pages to generate FAQ schema for content that already exists."
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Scan All Existing Posts"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Scanning: %1$d/%2$d posts processed"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "✓ Scan completed successfully!"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "How It Works"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Automatic Detection"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "The plugin automatically detects Q&A content when you save or update a post/page."
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Detection Strategy"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Primary Method: FAQ Section Detection"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Looks for headings containing \"FAQ\", \"Frequently Asked Questions\", \"Common Questions\", \"Q&A\", etc."
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Once found, all heading+paragraph pairs in that section become Q&A pairs"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "No question marks required - the FAQ section context makes it clear"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Fallback Method: Q:/A: Format"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Lines starting with \"Q:\" followed by \"A:\" format"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Used when no FAQ section heading is found"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Smart Exclusions"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "The plugin will NOT generate schema if:"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "FAQ schema already exists in the content"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Elementor FAQ or Accordion widgets are detected"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Yoast FAQ blocks are present"
+msgstr ""
+
+#: includes/class-ssd-settings.php
+msgid "Other third-party FAQ/accordion plugins are detected"
+msgstr ""
+
+#: includes/class-ssd-batch-processor.php
+msgid "Insufficient permissions."
+msgstr ""
+
+#: includes/class-ssd-batch-processor.php
+msgid "No posts found to process."
+msgstr ""
+
+#: includes/class-ssd-batch-processor.php
+msgid "Batch scan started."
+msgstr ""
+
+#: includes/class-ssd-batch-processor.php
+msgid "No batch process in progress."
+msgstr ""
+
+#: includes/class-ssd-batch-processor.php
+msgid "Batch scan completed."
+msgstr ""
+
+#: includes/class-ssd-batch-processor.php
+msgid "Processing: %1$d/%2$d posts"
+msgstr ""
+
+#: includes/class-ssd-frontend.php
+msgid "Toggle answer"
+msgstr ""
+
+#: assets/js/admin.js
+msgid "Processing..."
+msgstr ""
+
+#: assets/js/admin.js
+msgid "Scan complete!"
+msgstr ""
+
+#: assets/js/admin.js
+msgid "An error occurred. Please try again."
+msgstr ""
+
+#: assets/js/admin.js
+msgid "This will scan all published posts and pages. This may take a while. Continue?"
+msgstr ""
