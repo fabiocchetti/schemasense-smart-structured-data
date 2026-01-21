@@ -129,49 +129,54 @@ class SCHSMST_Settings {
 
 			<h2><?php esc_html_e( 'Retroactive Processing', 'schemasense-smart-structured-data' ); ?></h2>
 			<p class="description">
-				<?php esc_html_e( 'Scan all existing published posts and pages to generate FAQ schema for content that already exists.', 'schemasense-smart-structured-data' ); ?>
+			<?php esc_html_e( 'Scan existing published content to generate FAQ schema. Posts are automatically processed on save. Pages must be scanned manually.', 'schemasense-smart-structured-data' ); ?>
+		</p>
+		<p class="description" style="color: #d63638; font-weight: 600;">
+			⚠️ <?php esc_html_e( 'Important: When you update FAQ content on PAGES, you must manually re-scan pages to update the schema. Posts update automatically on save.', 'schemasense-smart-structured-data' ); ?>
+		</p>
+
+		<div id="schsmst-batch-scan-section">
+			<p>
+				<button
+					type="button"
+					id="schsmst-scan-posts"
+					class="button button-primary"
+					data-post-type="post"
+					<?php disabled( $is_processing ); ?>
+				>
+					<?php esc_html_e( 'Scan All Posts', 'schemasense-smart-structured-data' ); ?>
+				</button>
+				
+				<button
+					type="button"
+					id="schsmst-scan-pages"
+					class="button button-primary"
+					data-post-type="page"
+					<?php disabled( $is_processing ); ?>
+				>
+					<?php esc_html_e( 'Scan All Pages', 'schemasense-smart-structured-data' ); ?>
+				</button>
 			</p>
 
-			<div id="schsmst-batch-scan-section">
-				<p>
-					<button
-						type="button"
-						id="schsmst-scan-all-posts"
-						class="button button-primary"
-						<?php disabled( $is_processing ); ?>
-					>
-						<?php esc_html_e( 'Scan All Existing Posts', 'schemasense-smart-structured-data' ); ?>
-					</button>
-				</p>
-
-				<div id="schsmst-progress-container" style="<?php echo $is_processing ? '' : 'display:none;'; ?>">
-					<div class="schsmst-progress-bar">
-						<div id="schsmst-progress-fill" style="width: <?php echo $batch_total > 0 ? esc_attr( ( ( $batch_offset / $batch_total ) * 100 ) ) : 0; ?>%;"></div>
-					</div>
-					<p id="schsmst-progress-text">
-						<?php
-						if ( $is_processing ) {
-							/* translators: 1: processed count, 2: total count */
-							printf( esc_html__( 'Scanning: %1$d/%2$d posts processed', 'schemasense-smart-structured-data' ), (int) $batch_offset, (int) $batch_total );
-						}
-						?>
-					</p>
+			<div id="schsmst-progress-container" style="<?php echo $is_processing ? '' : 'display:none;'; ?>">
+				<div class="schsmst-progress-bar">
+					<div id="schsmst-progress-fill" style="width: <?php echo $batch_total > 0 ? esc_attr( ( ( $batch_offset / $batch_total ) * 100 ) ) : 0; ?>%;"></div>
 				</div>
-
-				<div id="schsmst-scan-complete" style="display:none;">
-					<p class="schsmst-success">
-						<?php esc_html_e( '✓ Scan completed successfully!', 'schemasense-smart-structured-data' ); ?>
-					</p>
-				</div>
+				<p id="schsmst-progress-text"></p>
 			</div>
 
-			<hr />
+			<div id="schsmst-scan-complete" style="display:none;">
+				<p class="schsmst-success">
+					<?php esc_html_e( '✓ Scan completed successfully!', 'schemasense-smart-structured-data' ); ?>
+				</p>
+			</div>
+		</div>
 
-			<h2><?php esc_html_e( 'How It Works', 'schemasense-smart-structured-data' ); ?></h2>
-			<div class="schsmst-info-section">
-				<p><?php esc_html_e( 'The plugin automatically scans your content when you save posts or pages.', 'schemasense-smart-structured-data' ); ?></p>
-				
-				<p>
+		<hr />
+
+		<h2><?php esc_html_e( 'How It Works', 'schemasense-smart-structured-data' ); ?></h2>
+		<div class="schsmst-info-section">
+			<p><?php esc_html_e( 'Posts are automatically scanned when saved. Pages require manual scanning using the button above.', 'schemasense-smart-structured-data' ); ?></p>
 					<strong><?php esc_html_e( 'FAQ Section Detection', 'schemasense-smart-structured-data' ); ?></strong><br>
 					<?php esc_html_e( 'Finds headings like "FAQ" or "Common Questions" and converts all heading+paragraph pairs in that section into Q&A schema.', 'schemasense-smart-structured-data' ); ?>
 				</p>

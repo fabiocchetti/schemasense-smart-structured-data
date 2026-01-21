@@ -56,25 +56,28 @@ class SCHSMST_Batch_Processor {
 	 * Start batch scan
 	 */
 	public function start_batch_scan() {
-		// Verify nonce
 		check_ajax_referer( 'schsmst_batch_scan', 'nonce' );
 
-		// Check permissions
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Insufficient permissions.', 'schemasense-smart-structured-data' ) ) );
 		}
 
-		// Count total posts
-		$total = $this->count_total_posts();
-
-		if ( 0 === $total ) {
-			wp_send_json_error( array( 'message' => __( 'No posts found to process.', 'schemasense-smart-structured-data' ) ) );
+		$post_type = isset( $_POST['post_type'] ) ? sanitize_key( $_POST['post_type'] ) : 'post';
+		
+		if ( ! in_array( $post_type, array( 'post', 'page' ), true ) ) {
+			$post_type = 'post';
 		}
 
-		// Set batch processing options
+		$total = $this->count_total_posts( $post_type );
+
+		if ( 0 === $total ) {
+			wp_send_json_error( array( 'message' => __( 'No items found to process.', 'schemasense-smart-structured-data' ) ) );
+		}
+
 		update_option( 'schsmst_batch_processing', true );
 		update_option( 'schsmst_batch_offset', 0 );
 		update_option( 'schsmst_batch_total', $total );
+		update_option( 'schsmst_batch_post_type', $post_type );
 
 		wp_send_json_success(
 			array(
@@ -104,9 +107,9 @@ class SCHSMST_Batch_Processor {
 
 		$offset = (int) get_option( 'schsmst_batch_offset', 0 );
 		$total  = (int) get_option( 'schsmst_batch_total', 0 );
+		$post_type = get_option( 'schsmst_batch_post_type', 'post' );
 
-		// Get posts to process
-		$posts = $this->get_posts_batch( $offset, self::BATCH_SIZE );
+		$posts = $this->get_posts_batch( $offset, self::BATCH_SIZE, $post_type );
 
 		if ( empty( $posts ) ) {
 			// Batch complete
@@ -201,37 +204,32 @@ class SCHSMST_Batch_Processor {
 	 *
 	 * @return int
 	 */
-	private function count_total_posts() {
+	private function count_total_posts( $post_type = 'post' ) {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Counting posts for batch processing
 		$count = $wpdb->get_var(
-			"SELECT COUNT(ID) FROM {$wpdb->posts} 
-			WHERE post_type IN ('post', 'page') 
-			AND post_status = 'publish'"
+			$wpdb->prepare(
+				"SELECT COUNT(ID) FROM {$wpdb->posts} 
+				WHERE post_type = %s 
+				AND post_status = 'publish'",
+				$post_type
+			)
 		);
 
 		return (int) $count;
 	}
 
-	/**
-	 * Get batch of posts
-	 *
-	 * @param int $offset Offset.
-	 * @param int $limit Limit.
-	 * @return array
-	 */
-	private function get_posts_batch( $offset, $limit ) {
+	private function get_posts_batch( $offset, $limit, $post_type = 'post' ) {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Batch processing posts
 		$post_ids = $wpdb->get_col(
 			$wpdb->prepare(
 				"SELECT ID FROM {$wpdb->posts} 
-				WHERE post_type IN ('post', 'page') 
+				WHERE post_type = %s 
 				AND post_status = 'publish' 
 				ORDER BY ID ASC 
 				LIMIT %d OFFSET %d",
+				$post_type,
 				$limit,
 				$offset
 			)

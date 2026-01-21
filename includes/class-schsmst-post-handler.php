@@ -24,7 +24,7 @@ class SCHSMST_Post_Handler {
 		if ( wp_is_post_revision( $post_id ) ) return;
 		if ( 'auto-draft' === $post->post_status ) return;
 
-		if ( ! in_array( $post->post_type, array( 'post', 'page' ), true ) ) {
+		if ( 'post' !== $post->post_type ) {
 			return;
 		}
 
@@ -39,7 +39,7 @@ class SCHSMST_Post_Handler {
 	}
 
 	public function process_post( $post_id, $post ) {
-		$content = $post->post_content;
+		$content = apply_filters( 'the_content', $post->post_content );
 		$qa_pairs = SCHSMST_FAQ_Detector::detect_qa_pairs( $content, $post_id );
 
 		if ( $qa_pairs ) {
@@ -48,11 +48,14 @@ class SCHSMST_Post_Handler {
 			if ( $schema ) {
 				update_post_meta( $post_id, '_schsmst_faq_schema', $schema );
 				update_post_meta( $post_id, '_schsmst_last_check', current_time( 'timestamp' ) );
+				update_post_meta( $post_id, '_schsmst_qa_count', count( $qa_pairs ) );
 			} else {
 				delete_post_meta( $post_id, '_schsmst_faq_schema' );
+				delete_post_meta( $post_id, '_schsmst_qa_count' );
 			}
 		} else {
 			delete_post_meta( $post_id, '_schsmst_faq_schema' );
+			delete_post_meta( $post_id, '_schsmst_qa_count' );
 			update_post_meta( $post_id, '_schsmst_last_check', current_time( 'timestamp' ) );
 		}
 	}

@@ -3,7 +3,7 @@ Contributors: fabiocchetti
 Tags: schema, faq, structured-data, seo, json-ld
 Requires at least: 5.0
 Tested up to: 6.9
-Stable tag: 1.1.3
+Stable tag: 1.1.5
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -20,20 +20,33 @@ The plugin also optionally formats existing FAQ blocks as minimalistic accordion
 
 * **GEO, AIO & SEO Ready** - Structured data optimized for AI systems, LLMs and traditional SEO
 * **Automatic Detection** - Intelligently identifies Q&A patterns in your content
-* **Multiple Formats** - Supports headings, paragraphs (including bold), and Q:/A: format
+* **Universal Compatibility** - Works with Classic Editor, Gutenberg, and all page builders (Elementor, Beaver Builder, Divi, WPBakery, etc.)
+* **Multiple Formats** - Supports headings, paragraphs (including bold), HTML5 details/summary accordions, and Q:/A: format
 * **Multilingual Support** - Works with 15+ languages (Latin-based question marks)
-* **Smart Exclusions** - Won't interfere with Elementor, Yoast, or other FAQ plugins
-* **Retroactive Scanning** - Process all existing posts with one click
+* **Smart Exclusions** - Won't interfere with Yoast or other FAQ plugins that add their own schema
+* **Automatic for Posts** - Posts auto-process on save; pages require manual scanning
+* **Separate Batch Processing** - Individual scan buttons for posts and pages
 * **Optional Collapsible UI** - Enhance Q&A with expand/collapse functionality
 * **Performance Optimized** - Schema cached in post meta, not regenerated on every load
 
 ### How It Works
 
-The plugin detects FAQ content using two strategies:
+The plugin uses multiple detection strategies:
 
-**1. FAQ Section Detection** (primary method)
+**1. FAQ Section Detection** (standard HTML - works with all editors/builders)
 * Looks for headings containing FAQ keywords (e.g., "FAQ", "Frequently Asked Questions", "Common Questions")
-* WiWhat schema types does the plugin support?
+* Scans headings and paragraphs within that section for Q&A pairs
+* Works with Classic Editor, Gutenberg, and all page builders
+
+**2. HTML5 Details/Summary Detection** (modern page builders)
+* Detects accordion widgets using `<details>` and `<summary>` elements
+* Commonly used by Elementor, Beaver Builder, and other modern page builders
+
+**3. Gutenberg Block Detection**
+* Native support for WordPress blocks
+* Parses block structure directly for optimal accuracy
+
+### What schema types does the plugin support?
 
 Currently, the plugin supports **FAQ (FAQPage) schema only**. It generates JSON-LD structured data with the `@type: "FAQPage"` format, which includes `Question` and `Answer` entities. Support for additional schema types (HowTo, Recipe, Product, etc.) may be added in future versions.
 
@@ -81,7 +94,11 @@ No. The plugin automatically detects and skips content managed by Yoast FAQ bloc
 
 ### Can I customize the styling?
 
-Yes. Override the `.ssd-*` CSS classes in your theme to customize the collapsible FAQ appearanclanguages (all use standard Latin question mark `?` for paragraph-based questions):
+Yes. Override the `.ssd-*` CSS classes in your theme to customize the collapsible FAQ appearance.
+
+### Which languages are supported for FAQ detection?
+
+The plugin supports 15+ languages (all use standard Latin question mark `?` for paragraph-based questions):
 
 * English
 * Spanish (Español)
@@ -119,9 +136,15 @@ All of this happens automatically based on your content structure—no manual ma
 
 Yes! The plugin supports both Classic Editor and Gutenberg.
 
+### What's the difference between posts and pages?
+
+**Posts** are automatically processed when you save them. **Pages** require manual scanning using the "Scan All Pages" button in Settings → SchemaSense Smart Data. 
+
+⚠️ **Important:** When you update FAQ content on a page, you must manually re-scan pages to update the schema. This is by design to prevent performance issues with large sites.
+
 ### Will it conflict with Yoast SEO?
 
-No. The plugin detects and avoids conflicts with Yoast FAQ blocks and other plugins.
+No. The plugin detects and avoids conflicts with Yoast FAQ blocks and other plugins that add FAQ-specific schema.
 
 ### Can I customize the styling?
 
@@ -138,6 +161,15 @@ All plugin data is preserved if you simply deactivate the plugin. However, if yo
 3. Generated FAQ schema in page source
 
 ## Changelog
+
+### 1.1.5
+* Split batch processing into separate "Scan All Posts" and "Scan All Pages" buttons
+* Posts now auto-process on save; pages require manual scanning for better performance
+* Improved existing FAQ schema detection to only check for FAQ-specific schemas
+
+### 1.1.4
+* Added support for HTML5 details/summary elements (i.e. Elementor accordion widgets)
+* Improved FAQ detection for modern page builders
 
 ### 1.1.3
 * Fixed accordion rendering for paragraph-based questions
@@ -157,6 +189,12 @@ All plugin data is preserved if you simply deactivate the plugin. However, if yo
 * Initial release
 
 ## Upgrade Notice
+
+### 1.1.5
+Major update! Posts now auto-process on save. Pages require manual scanning using the new "Scan All Pages" button. Improved Elementor accordion detection and FAQ schema handling. Please scan all existing pages after updating.
+
+### 1.1.4
+Added support for Elementor accordion widgets and other page builders using HTML5 details/summary elements. Run the batch scan after updating to process existing pages.
 
 ### 1.1.3
 Fixed accordion UI for paragraph-based questions. If accordions weren't showing for your FAQs, this update fixes it.

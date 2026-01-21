@@ -20,10 +20,6 @@ class SCHSMST_FAQ_Detector {
 	}
 
 	private static function skip_detection( $content, $post_id ) {
-		if ( did_action( 'elementor/loaded' ) && get_post_meta( $post_id, '_elementor_edit_mode', true ) ) {
-			return true;
-		}
-
 		if ( has_block( 'yoast/faq-block', $post_id ) ) {
 			return true;
 		}
@@ -32,12 +28,9 @@ class SCHSMST_FAQ_Detector {
 			return true;
 		}
 
+		// Only skip if Yoast FAQ block is present (which adds its own schema)
 		$skip_patterns = array(
-			'elementor-widget-accordion',
-			'elementor-widget-faq',
 			'wp-block-yoast-faq',
-			'accordion-item',
-			'faq-item',
 		);
 
 		foreach ( $skip_patterns as $pattern ) {
@@ -55,6 +48,7 @@ class SCHSMST_FAQ_Detector {
 			
 			if ( ! empty( $scripts[1] ) ) {
 				foreach ( $scripts[1] as $script ) {
+					// Only check for FAQ-specific schema, not all schemas
 					$decoded = json_decode( $script, true );
 					if ( isset( $decoded['@type'] ) && 'FAQPage' === $decoded['@type'] ) {
 						return true;
@@ -72,6 +66,10 @@ class SCHSMST_FAQ_Detector {
 		if ( function_exists( 'parse_blocks' ) && has_blocks( $content ) ) {
 			$blocks = parse_blocks( $content );
 			$qa_pairs = self::extract_qa_from_faq_blocks( $blocks );
+		}
+		
+		if ( empty( $qa_pairs ) ) {
+			$qa_pairs = self::extract_qa_from_details_elements( $content );
 		}
 		
 		if ( empty( $qa_pairs ) ) {
@@ -141,6 +139,112 @@ class SCHSMST_FAQ_Detector {
 
 		if ( ! empty( $current['question'] ) && ! empty( $current['answer'] ) ) {
 			$qa_pairs[] = $current;
+		}
+
+		return $qa_pairs;
+	}
+
+	/**
+	 * Extract Q&A pairs from HTML5 details/summary elements
+	 * Common in Elementor accordion widgets
+	 *
+	 * @param string $content HTML content.
+	 * @return array
+	 */
+	private static function extract_qa_from_details_elements( $content ) {
+		$qa_pairs = array();
+		
+		$dom = new DOMDocument();
+		libxml_use_internal_errors( true );
+		$dom->loadHTML( '<?xml encoding="UTF-8">' . $content, LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD );
+		libxml_clear_errors();
+
+		$xpath = new DOMXPath( $dom );
+		$details_elements = $xpath->query( '//details' );
+		
+		if ( ! $details_elements || $details_elements->length === 0 ) {
+			return $qa_pairs;
+		}
+		
+		// Check if there's an FAQ heading nearby
+		$has_faq_heading = false;
+		if ( $details_elements->length > 0 ) {
+			$first_details = $details_elements->item( 0 );
+			$previous_sibling = $first_details;
+			$check_count = 0;
+			
+			while ( $check_count < 5 && $previous_sibling ) {
+				$previous_sibling = $previous_sibling->previousSibling;
+				if ( $previous_sibling && $previous_sibling->nodeType === XML_ELEMENT_NODE ) {
+					$text = trim( $previous_sibling->textContent );
+					if ( self::is_faq_heading( $text ) ) {
+						$has_faq_heading = true;
+						break;
+					}
+					$check_count++;
+				}
+			}
+			
+			if ( ! $has_faq_heading ) {
+				$parent = $first_details->parentNode;
+				while ( $parent && $parent->nodeType === XML_ELEMENT_NODE ) {
+					$headings = $xpath->query( './/h1 | .//h2 | .//h3 | .//h4 | .//h5 | .//h6', $parent );
+					if ( $headings && $headings->length > 0 ) {
+						foreach ( $headings as $heading ) {
+							if ( self::is_faq_heading( trim( $heading->textContent ) ) ) {
+								$has_faq_heading = true;
+								break 2;
+							}
+						}
+					}
+					$parent = $parent->parentNode;
+				}
+			}
+		}
+		
+		// Process each details element
+		foreach ( $details_elements as $details ) {
+			$summaries = $xpath->query( './/summary', $details );
+			if ( ! $summaries || $summaries->length === 0 ) {
+				continue;
+			}
+			
+			$summary = $summaries->item( 0 );
+			$question_text = trim( $summary->textContent );
+			$question_text = preg_replace( '/\s+/', ' ', $question_text );
+			$question_text = trim( $question_text );
+			
+			if ( empty( $question_text ) || strlen( $question_text ) < 5 ) {
+				continue;
+			}
+			
+			// Get answer content (all content in details except summary)
+			$answer_parts = array();
+			$child_nodes = $details->childNodes;
+			foreach ( $child_nodes as $child ) {
+				if ( $child->nodeType === XML_ELEMENT_NODE && $child->nodeName !== 'summary' ) {
+					$text = trim( $child->textContent );
+					if ( ! empty( $text ) && strlen( $text ) > 2 ) {
+						$answer_parts[] = $text;
+					}
+				}
+			}
+			
+			$answer_text = implode( ' ', $answer_parts );
+			$answer_text = preg_replace( '/\s+/', ' ', $answer_text );
+			$answer_text = trim( $answer_text );
+			
+			if ( ! empty( $question_text ) && ! empty( $answer_text ) && strlen( $answer_text ) >= 10 ) {
+				$qa_pairs[] = array(
+					'question' => self::sanitize_text( $question_text ),
+					'answer'   => self::sanitize_text( $answer_text ),
+				);
+			}
+		}
+		
+		// Only return if we have FAQ heading or multiple details
+		if ( ! $has_faq_heading && count( $qa_pairs ) < 2 ) {
+			return array();
 		}
 
 		return $qa_pairs;

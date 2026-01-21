@@ -2,7 +2,7 @@
 /**
  * Plugin Name: SchemaSense – Smart Structured Data
  * Description: Automatically detects Q&A formatted content and generates valid FAQ JSON-LD schema. Particularly useful for LLMs, GEO (Generative Engine Optimization) and SEO.
- * Version: 1.1.3
+ * Version: 1.1.5
  * Author: Fabio Biocchetti
  * Author URI: https://visiomultimedia.com
  * License: GPL v2 or later
@@ -15,7 +15,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'SCHSMST_VERSION', '1.1.3' );
+define( 'SCHSMST_VERSION', '1.1.5' );
 define( 'SCHSMST_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SCHSMST_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'SCHSMST_PLUGIN_FILE', __FILE__ );
